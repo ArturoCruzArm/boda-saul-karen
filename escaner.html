@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Escáner de entrada · Saul & Karen</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#1d1a17;color:#f4ede4;text-align:center}
+  header{padding:14px;font-size:1.1rem;background:#2b2621}
+  #reader{max-width:420px;margin:12px auto}
+  #result{margin:12px auto;max-width:420px;padding:18px;border-radius:14px;display:none}
+  #result.ok{background:#1f6b3a}#result.dup{background:#9a6b12}#result.err{background:#8e2525}
+  #result h2{margin:.2em 0}
+  .stats{margin:10px;font-size:.95rem;opacity:.85}
+  #pin{padding:40px 16px}
+  input,button{font-size:1.1rem;padding:10px 14px;border-radius:10px;border:0}
+  button{background:#c9a76a;color:#1d1a17;font-weight:600}
+  #manual{margin:10px auto;max-width:420px}
+</style>
+</head>
+<body>
+<header>Control de acceso · Boda Saul &amp; Karen</header>
+
+<div id="pin">
+  <p>PIN del personal</p>
+  <input id="pinIn" type="password" inputmode="numeric" autocomplete="off">
+  <button onclick="checkPin()">Entrar</button>
+  <p id="pinErr" style="color:#f88"></p>
+</div>
+
+<div id="app" style="display:none">
+  <div class="stats" id="stats">Cargando…</div>
+  <div id="reader"></div>
+  <div id="result"></div>
+  <div id="manual">
+    <input id="manIn" placeholder="Código manual (token)" style="width:60%">
+    <button onclick="handle(document.getElementById('manIn').value)">Registrar</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const SB_URL='https://nzpujmlienzfetqcgsxz.supabase.co';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56cHVqbWxpZW56ZmV0cWNnc3h6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2ODYzMzYsImV4cCI6MjA5MDI2MjMzNn0.xl3lsb-KYj5tVLKTnzpbsdEGoV9ySnswH4eyRuyEH1s';
+const H={apikey:SB_ANON,Authorization:'Bearer '+SB_ANON,'Content-Type':'application/json'};
+const SLUG='boda-saul-karen';
+const PIN='0711'; // mismo PIN que invitados.html
+let eventoId=null, busy=false, lastCode='', lastAt=0;
+
+function checkPin(){
+  if(document.getElementById('pinIn').value===PIN){sessionStorage.f7scan=1;start();}
+  else document.getElementById('pinErr').textContent='PIN incorrecto';
+}
+async function start(){
+  document.getElementById('pin').style.display='none';
+  document.getElementById('app').style.display='block';
+  const r=await fetch(`${SB_URL}/rest/v1/eventos?slug=eq.${SLUG}&select=id&limit=1`,{headers:H});
+  eventoId=(await r.json())[0]?.id;
+  refreshStats();
+  if(window.Html5QrcodeScanner){
+    new Html5QrcodeScanner('reader',{fps:10,qrbox:240,rememberLastUsedCamera:true},false)
+      .render(t=>handle(t),()=>{});
+  }
+}
+async function refreshStats(){
+  if(!eventoId)return;
+  const r=await fetch(`${SB_URL}/rest/v1/invitados?evento_id=eq.${eventoId}&select=pases_asignados,pases_confirmados,asiste,checkin_at,pases_llegaron`,{headers:H});
+  const rows=await r.json();
+  const llegaron=rows.filter(x=>x.checkin_at);
+  const personas=llegaron.reduce((s,x)=>s+(x.pases_llegaron||0),0);
+  const esperadas=rows.reduce((s,x)=>s+(x.asiste===false?0:(x.pases_confirmados||x.pases_asignados||0)),0);
+  document.getElementById('stats').textContent=`Llegaron ${llegaron.length}/${rows.length} invitaciones · ${personas}/${esperadas} personas`;
+}
+function show(cls,html){const el=document.getElementById('result');el.className=cls;el.innerHTML=html;el.style.display='block';
+  if(navigator.vibrate)navigator.vibrate(cls==='ok'?120:[80,60,80]);}
+const hora=d=>new Date(d).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function handle(raw){
+  let code=String(raw||'').trim();
+  const m=code.match(/[?&]inv=([0-9a-f-]{36})/i); if(m)code=m[1];
+  code=code.replace(/^F7IN:/,'');
+  const now=Date.now();
+  if(busy||(code===lastCode&&now-lastAt<4000))return;
+  if(!/^[0-9a-f-]{36}$/i.test(code)){show('err','<h2>Código no válido</h2>');return;}
+  busy=true;lastCode=code;lastAt=now;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/invitados?token=eq.${code}&evento_id=eq.${eventoId}&select=id,nombre,pases_asignados,pases_confirmados,asiste,mesa_asignada,checkin_at,pases_llegaron`,{headers:H});
+    const g=(await r.json())[0];
+    if(!g){show('err','<h2>No encontrado</h2><p>Este QR no pertenece a esta boda.</p>');return;}
+    const pases=g.pases_confirmados||g.pases_asignados||1;
+    const mesa=g.mesa_asignada?`<p>Mesa: <b>${esc(g.mesa_asignada)}</b></p>`:'';
+    if(g.checkin_at){show('dup',`<h2>⚠ YA REGISTRADO</h2><h3>${esc(g.nombre)}</h3><p>Entró a las ${hora(g.checkin_at)} con ${g.pases_llegaron} pase(s)</p>${mesa}`);return;}
+    // Registro atómico: solo si checkin_at sigue vacío (evita doble registro desde 2 celulares)
+    const p=await fetch(`${SB_URL}/rest/v1/invitados?id=eq.${g.id}&checkin_at=is.null`,{method:'PATCH',
+      headers:Object.assign({},H,{Prefer:'return=representation'}),
+      body:JSON.stringify({checkin_at:new Date().toISOString(),pases_llegaron:pases})});
+    const upd=await p.json();
+    if(!p.ok||!upd.length){show('dup',`<h2>⚠ YA REGISTRADO</h2><h3>${esc(g.nombre)}</h3>`);return;}
+    const aviso=g.asiste===false?'<p>⚠ Había declinado la invitación</p>':'';
+    show('ok',`<h2>✔ BIENVENIDOS</h2><h3>${esc(g.nombre)}</h3><p><b>${pases}</b> ${pases===1?'pase':'pases'} · ${hora(upd[0].checkin_at)}</p>${mesa}${aviso}`);
+    refreshStats();
+  }catch(e){show('err','<h2>Error de conexión</h2><p>Intenta de nuevo</p>');}
+  finally{busy=false;}
+}
+if(sessionStorage.f7scan)start();
+</script>
+</body>
+</html>

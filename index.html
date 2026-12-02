@@ -67,6 +67,10 @@
         <p class="welcome-label">Esta invitación es especialmente para</p>
         <h2 id="guestWelcomeText"></h2>
         <p class="welcome-passes" id="guestPassesText"></p>
+        <div id="guestQrBox" style="display:none;margin-top:18px;text-align:center">
+            <p class="welcome-label">Tu pase de entrada · presenta este código en la recepción</p>
+            <div id="guestQr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px"></div>
+        </div>
     </section>
 
     <!-- ══ Cita ══ -->
@@ -499,7 +503,8 @@
 </script>
 
 <script src="js/visitas-v2.js?v=1"></script>
-<script src="js/rsvp-guest.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="js/rsvp-guest.js?v=2"></script>
 <script src="js/foro7-footer.js?v=1"></script>
 
 <script>

@@ -69,6 +69,15 @@
             section.style.display = 'block';
         }
 
+        // QR de entrada (contiene el token del invitado)
+        const qrBox = document.getElementById('guestQrBox');
+        const qrEl  = document.getElementById('guestQr');
+        if (qrBox && qrEl && window.QRCode && g.asiste !== false) {
+            qrEl.innerHTML = '';
+            new QRCode(qrEl, { text: 'F7IN:' + token, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+            qrBox.style.display = 'block';
+        }
+
         // Pre-llenar formulario
         const nameInput = document.getElementById('name');
         if (nameInput) nameInput.value = g.nombre;
