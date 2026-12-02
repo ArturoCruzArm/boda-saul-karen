@@ -14,7 +14,7 @@
     async function loadGuest() {
         try {
             const r = await fetch(
-                `${SB_URL}/rest/v1/invitados?token=eq.${encodeURIComponent(token)}&select=id,nombre,pases_asignados,status,asiste,confirmacion_nombre,pases_confirmados,mensaje`,
+                `${SB_URL}/rest/v1/invitados?token=eq.${encodeURIComponent(token)}&select=id,nombre,pases_asignados,status,asiste,confirmacion_nombre,pases_confirmados,mensaje,mesa_asignada,mesa:mapa_elementos(etiqueta)`,
                 { headers: SB_H }
             );
             const rows = await r.json();
@@ -69,14 +69,8 @@
             section.style.display = 'block';
         }
 
-        // QR de entrada (contiene el token del invitado)
-        const qrBox = document.getElementById('guestQrBox');
-        const qrEl  = document.getElementById('guestQr');
-        if (qrBox && qrEl && window.QRCode && g.asiste !== false) {
-            qrEl.innerHTML = '';
-            new QRCode(qrEl, { text: 'F7IN:' + token, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
-            qrBox.style.display = 'block';
-        }
+        renderQr();
+        try { localStorage.setItem('f7inv_boda-saul-karen', token); } catch (e) {}
 
         // Pre-llenar formulario
         const nameInput = document.getElementById('name');
@@ -108,6 +102,23 @@
 
         // Enganchar el submit del formulario
         attachFormSubmit();
+    }
+
+    // ── QR de entrada + mesa asignada ───────────────────────────────────────
+    function renderQr() {
+        const g = guestData;
+        const qrBox = document.getElementById('guestQrBox');
+        const qrEl  = document.getElementById('guestQr');
+        if (!qrBox || !qrEl) return;
+        if (g.asiste === false || !window.QRCode) { qrBox.style.display = 'none'; return; }
+        qrEl.innerHTML = '';
+        new QRCode(qrEl, { text: 'F7IN:' + token, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+        const mesa = (g.mesa && g.mesa.etiqueta) || g.mesa_asignada;
+        const mesaEl = document.getElementById('guestMesa');
+        if (mesaEl) mesaEl.innerHTML = mesa
+            ? `<i class="fas fa-chair"></i> Tu mesa: <b>${mesa}</b>`
+            : 'Tu mesa se asignará pronto; vuelve a este enlace antes del evento.';
+        qrBox.style.display = 'block';
     }
 
     // ── Ya confirmo anteriormente ────────────────────────────────────────────
@@ -183,6 +194,8 @@
                 guestData.pases_confirmados   = pases;
                 guestData.confirmacion_nombre = nombre;
                 guestData.mensaje             = mensaje;
+                renderQr();
+                if (asiste) document.getElementById('personalizedWelcome')?.scrollIntoView({ behavior: 'smooth' });
             } else {
                 if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Confirmaci\u00f3n'; }
                 alert('Hubo un error al enviar. Intenta de nuevo.');
