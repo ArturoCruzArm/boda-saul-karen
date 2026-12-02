@@ -17,6 +17,9 @@
   input,button{font-size:1.1rem;padding:10px 14px;border-radius:10px;border:0}
   button{background:#c9a76a;color:#1d1a17;font-weight:600}
   #manual{margin:10px auto;max-width:420px}
+  .mesaBig{display:inline-block;margin:8px 0 2px;padding:6px 22px;border-radius:12px;background:#fff;color:#1d1a17;font-size:2.4rem;font-weight:800}
+  #mapa{max-width:520px;margin:18px auto;padding:0 10px}
+  #mapa h3{margin:6px 0 10px;font-weight:600}
 </style>
 </head>
 <body>
@@ -36,6 +39,10 @@
   <div id="manual">
     <input id="manIn" placeholder="Código manual (token)" style="width:60%">
     <button onclick="handle(document.getElementById('manIn').value)">Registrar</button>
+  </div>
+  <div id="mapa">
+    <h3>Mapa de mesas · <a href="mapa.html" target="_blank" style="color:#c9a76a">abrir completo</a></h3>
+    <iframe id="miniMapa" src="mapa.html?mini=1" title="Mapa de mesas" style="width:100%;height:320px;border:0;border-radius:12px;margin-bottom:10px"></iframe>
   </div>
 </div>
 
@@ -86,11 +93,14 @@ async function handle(raw){
   if(!/^[0-9a-f-]{36}$/i.test(code)){show('err','<h2>Código no válido</h2>');return;}
   busy=true;lastCode=code;lastAt=now;
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/invitados?token=eq.${code}&evento_id=eq.${eventoId}&select=id,nombre,pases_asignados,pases_confirmados,asiste,mesa_asignada,checkin_at,pases_llegaron`,{headers:H});
+    const r=await fetch(`${SB_URL}/rest/v1/invitados?token=eq.${code}&evento_id=eq.${eventoId}&select=id,nombre,pases_asignados,pases_confirmados,asiste,mesa_id,mesa_asignada,mesa:mapa_elementos(etiqueta),checkin_at,pases_llegaron`,{headers:H});
     const g=(await r.json())[0];
     if(!g){show('err','<h2>No encontrado</h2><p>Este QR no pertenece a esta boda.</p>');return;}
     const pases=g.pases_confirmados||g.pases_asignados||1;
-    const mesa=g.mesa_asignada?`<p>Mesa: <b>${esc(g.mesa_asignada)}</b></p>`:'';
+    // mesa_id → mapa_elementos es la fuente; mesa_asignada solo si el evento aún no tiene mapa
+    const mk=g.mesa?.etiqueta||g.mesa_asignada||'';
+    const mesa=mk?`<div class="mesaBig">${/^mesa/i.test(mk)?'':'Mesa '}${esc(mk)}</div>`:'<p>Sin mesa asignada</p>';
+    document.getElementById('miniMapa')?.contentWindow?.postMessage({f7mesa:g.mesa_id||mk||null},location.origin);
     if(g.checkin_at){show('dup',`<h2>⚠ YA REGISTRADO</h2><h3>${esc(g.nombre)}</h3><p>Entró a las ${hora(g.checkin_at)} con ${g.pases_llegaron} pase(s)</p>${mesa}`);return;}
     // Registro atómico: solo si checkin_at sigue vacío (evita doble registro desde 2 celulares)
     const p=await fetch(`${SB_URL}/rest/v1/invitados?id=eq.${g.id}&checkin_at=is.null`,{method:'PATCH',

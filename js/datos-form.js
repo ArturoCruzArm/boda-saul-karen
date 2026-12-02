@@ -246,6 +246,7 @@
         { key:'color_principal',   label:'Color principal',          type:'text',     ph:'Ej: morado, rosa, azul marino' },
         { key:'limite_confirmacion',label:'Fecha límite de confirmación', type:'date', ph:'' },
         { key:'max_invitados',     label:'Número estimado de invitados', type:'number', ph:'Ej: 150' },
+        { key:'lugares_por_mesa',  label:'Personas por mesa (mapa de mesas)', type:'number', ph:'Ej: 10' },
       ]
     },
 
@@ -279,20 +280,13 @@
   }
 
   async function upsertSeccion(seccion, datos) {
-    const existing = await sbFetch(`/rest/v1/eventos_config?evento_id=eq.${eventoId}&seccion=eq.${encodeURIComponent(seccion)}&select=id`);
-    const merged = Object.assign({}, configData[seccion] || {}, datos);
-    if (existing.length) {
-      await sbFetch(`/rest/v1/eventos_config?evento_id=eq.${eventoId}&seccion=eq.${encodeURIComponent(seccion)}`, {
-        method: 'PATCH', body: JSON.stringify({ datos: merged, updated_at: new Date().toISOString() })
-      });
-    } else {
-      await sbFetch('/rest/v1/eventos_config', {
-        method: 'POST',
-        headers: { ...H, Prefer: 'return=minimal' },
-        body: JSON.stringify({ evento_id: eventoId, seccion, datos: merged, updated_at: new Date().toISOString() })
-      });
-    }
-    configData[seccion] = merged;
+    // Merge atómico en la base: solo cambia las claves enviadas, no pisa lo que otra página
+    // (p. ej. mapa.html) haya guardado en la misma sección.
+    const merged = await sbFetch('/rest/v1/rpc/config_merge_campos', {
+      method: 'POST',
+      body: JSON.stringify({ p_evento: eventoId, p_seccion: seccion, p_campos: datos })
+    });
+    configData[seccion] = merged || Object.assign({}, configData[seccion] || {}, datos);
   }
 
   async function notificarAdmin(seccion, campos) {

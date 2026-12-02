@@ -67,7 +67,35 @@
             { headers: SB_H }
         );
         guests = await r.json();
+        // Mesas del mapa (mapa_elementos). Si el evento tiene mapa, el invitado se sienta por mesa_id.
+        try {
+            const rm = await fetch(`${SB_URL}/rest/v1/mapa_elementos?evento_id=eq.${eid}&tipo=like.mesa*&select=id,etiqueta,capacidad`, { headers: SB_H });
+            mesas = rm.ok ? await rm.json() : [];
+            mesas.sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es', { numeric: true }));
+        } catch (e) { mesas = []; }
+        setupMesaField();
         renderAll();
+    }
+
+    let mesas = [];
+    const usaMapa = () => mesas.length > 0;
+    function setupMesaField() {
+        const el = document.getElementById('guestTable');
+        if (!el) return;
+        if (!usaMapa()) return; // sin mapa: se queda el campo de texto libre
+        let sel = el;
+        if (el.tagName !== 'SELECT') {
+            sel = document.createElement('select');
+            sel.id = 'guestTable';
+            el.replaceWith(sel);
+        }
+        const cur = sel.value;
+        const esp = g => g.asiste === false ? 0 : (g.pases_confirmados || g.pases_asignados || 0);
+        sel.innerHTML = '<option value="">— Sin mesa —</option>' + mesas.map(m => {
+            const ocup = guests.filter(g => g.mesa_id === m.id).reduce((s, g) => s + esp(g), 0);
+            return `<option value="${m.id}">${m.etiqueta} (${ocup}/${m.capacidad || '?'})</option>`;
+        }).join('');
+        sel.value = cur;
     }
 
     // ── Guardar invitado (crear o editar) ────────────────────────────────────
@@ -293,7 +321,7 @@
                 <td><span class="badge-cat cat-${g.categoria}">${g.categoria || '\u2014'}</span></td>
                 <td style="text-align:center">${g.pases_asignados}</td>
                 <td style="text-align:center">${pConf}</td>
-                <td>${g.mesa_asignada || '\u2014'}</td>
+                <td>${g.mesa_asignada ? `<a href="mapa.html?mesa=${encodeURIComponent(g.mesa_id || g.mesa_asignada)}" target="_blank" title="Ver en el mapa">${g.mesa_asignada} \ud83d\udccd</a>` : '\u2014'}</td>
                 <td><span class="status-badge ${s.cls}">${s.icon} ${s.text}</span></td>
                 <td style="font-size:.78rem">${fmtDate(g.fecha_envio)}<br>${fmtDate(g.fecha_confirmacion)}</td>
                 <td>
@@ -324,6 +352,7 @@
     // ── Modal agregar/editar ─────────────────────────────────────────────────
     function openAddGuestModal() {
         editingId = null;
+        setupMesaField();
         document.getElementById('modalTitle').textContent = 'Agregar Invitado';
         document.getElementById('guestForm').reset();
         document.getElementById('guestModal').style.display = 'flex';
@@ -333,12 +362,13 @@
         const g = guests.find(x => x.id === id);
         if (!g) return;
         editingId = id;
+        setupMesaField();
         document.getElementById('modalTitle').textContent = 'Editar Invitado';
         document.getElementById('guestName').value     = g.nombre || '';
         document.getElementById('guestPhone').value    = g.telefono || '';
         document.getElementById('guestCategory').value = g.categoria || 'familia';
         document.getElementById('guestPases').value    = g.pases_asignados || 1;
-        document.getElementById('guestTable').value    = g.mesa_asignada || '';
+        document.getElementById('guestTable').value    = usaMapa() ? (g.mesa_id || '') : (g.mesa_asignada || '');
         document.getElementById('guestNotes').value    = g.notas || '';
         document.getElementById('guestModal').style.display = 'flex';
     }
@@ -416,7 +446,9 @@
                     telefono:        document.getElementById('guestPhone').value.trim() || null,
                     categoria:       document.getElementById('guestCategory').value || 'familia',
                     pases_asignados: parseInt(document.getElementById('guestPases').value) || 1,
-                    mesa_asignada:   document.getElementById('guestTable').value.trim() || null,
+                    ...(usaMapa()
+                        ? { mesa_id: document.getElementById('guestTable').value || null }
+                        : { mesa_asignada: document.getElementById('guestTable').value.trim() || null }),
                     notas:           document.getElementById('guestNotes').value.trim() || null
                 };
                 const btn = form.querySelector('.btn-save');

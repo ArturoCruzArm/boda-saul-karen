@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Mapa de mesas · Saul & Karen</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#1d1a17;color:#f4ede4}
+  #svg{position:fixed;inset:0;width:100%;height:100%;touch-action:none;background:#26211c;cursor:grab}
+  #svg.panning{cursor:grabbing}
+  .it{cursor:pointer}
+  .it text{pointer-events:none;user-select:none;font-family:system-ui,sans-serif}
+  .sel .shape{stroke:#fff;stroke-width:4}
+  .hl .shape{stroke:#ffd76a;stroke-width:6}
+  .hl{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.6}}
+  #top{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:8px;background:rgba(29,26,23,.92);flex-wrap:wrap;z-index:5}
+  #top h1{font-size:1rem;margin:0 8px 0 0;font-weight:600}
+  button,select,input{font-size:.9rem;padding:7px 10px;border-radius:8px;border:0}
+  button{background:#c9a76a;color:#1d1a17;font-weight:600;cursor:pointer}
+  button.sec{background:#3a332c;color:#f4ede4}
+  #status{font-size:.8rem;opacity:.75;margin-left:auto}
+  #panel{position:fixed;right:10px;bottom:10px;width:min(340px,calc(100% - 20px));max-height:55vh;overflow:auto;background:rgba(43,38,33,.97);border-radius:14px;padding:12px;display:none;z-index:6;box-shadow:0 8px 30px #0008}
+  #panel label{display:block;font-size:.75rem;opacity:.7;margin-top:8px}
+  #panel input,#panel select{width:100%;background:#1d1a17;color:#f4ede4}
+  #panel .row{display:flex;gap:6px}#panel .row>*{flex:1}
+  .g{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #3a332c;font-size:.88rem}
+  .g button{padding:2px 8px;font-size:.75rem}
+  #zoom{position:fixed;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+  #zoom button{width:42px;height:42px;font-size:1.2rem}
+  #legend{position:fixed;left:62px;bottom:12px;font-size:.75rem;background:rgba(29,26,23,.85);padding:6px 10px;border-radius:8px;z-index:5}
+  #legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle}
+  #pinBox{position:fixed;inset:0;background:#1d1a17ee;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:20}
+  body.mini #top,body.mini #zoom,body.mini #legend,body.mini #panel{display:none!important}
+  body.mini #svg{cursor:pointer}
+  body:not(.edit) .editOnly{display:none!important}
+</style>
+</head>
+<body>
+<svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="world"><g id="gridG"></g><g id="items"></g></g></svg>
+
+<div id="top">
+  <h1>🗺️ Mapa de mesas</h1>
+  <button class="sec" id="btnEdit" onclick="toggleEdit()">✏️ Editar</button>
+  <span class="editOnly">
+    <select id="addType">
+      <option value="mesa_redonda">Mesa redonda</option>
+      <option value="mesa_cuadrada">Mesa cuadrada</option>
+      <option value="mesa_rect">Mesa rectangular</option>
+      <option value="mesa_imperial">Mesa imperial</option>
+      <option value="mesa_novios">Mesa de novios</option>
+      <option value="escenario">Escenario</option>
+      <option value="pista">Pista de baile</option>
+      <option value="entrada">Entrada</option>
+      <option value="dj">DJ / Audio</option>
+      <option value="barra">Barra</option>
+      <option value="regalos">Mesa de regalos</option>
+      <option value="dulces">Mesa de dulces</option>
+      <option value="banos">Baños</option>
+      <option value="texto">Texto</option>
+    </select>
+    <button onclick="addItem()">＋ Agregar</button>
+    <button class="sec" onclick="selId='__setup';render()">⚙ Configurar mesas</button>
+    <button onclick="save()">💾 Guardar</button>
+  </span>
+  <input id="buscar" placeholder="Buscar invitado…" style="width:160px;background:#3a332c;color:#f4ede4" oninput="buscar(this.value)">
+  <span id="status">Cargando…</span>
+</div>
+
+<div id="zoom">
+  <button onclick="zoomBy(1.4)">＋</button>
+  <button onclick="zoomBy(1/1.4)">－</button>
+  <button onclick="fitAll()" title="Ver todo">⤢</button>
+</div>
+<div id="legend">Llegada: <i style="background:#5a5047"></i>Nadie <i style="background:#c9a76a"></i>Llegando <i style="background:#2f9a55"></i>Completa · % = lugares asignados</div>
+<div id="panel"></div>
+<div id="pinBox">
+  <p>PIN para editar</p>
+  <input id="pinIn" type="password" inputmode="numeric">
+  <div><button onclick="checkPin()">Entrar</button> <button class="sec" onclick="pinBox.style.display='none'">Cancelar</button></div>
+</div>
+
+<script src="js/mapa.js?v=3"></script>
+</body>
+</html>
