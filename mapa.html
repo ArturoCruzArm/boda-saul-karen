@@ -33,8 +33,10 @@
   #legend{position:fixed;left:62px;bottom:12px;font-size:.75rem;background:rgba(29,26,23,.85);padding:6px 10px;border-radius:8px;z-index:5}
   #legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 8px;vertical-align:middle}
   #pinBox{position:fixed;inset:0;background:#1d1a17ee;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:20}
-  body.mini #top,body.mini #zoom,body.mini #legend,body.mini #panel{display:none!important}
-  body.mini #svg{cursor:pointer}
+  body.mini #top,body.mini #legend,body.mini #panel,body.mini .noMini{display:none!important}
+  body.mini #zoom{left:6px;bottom:6px;gap:4px}
+  body.mini #zoom button{width:34px;height:34px;font-size:1rem;opacity:.9}
+  body:not(.mini) .soloMini{display:none}
   body:not(.edit) .editOnly{display:none!important}
 </style>
 </head>
@@ -73,6 +75,7 @@
   <button onclick="zoomBy(1.4)">＋</button>
   <button onclick="zoomBy(1/1.4)">－</button>
   <button onclick="fitAll()" title="Ver todo">⤢</button>
+  <button class="soloMini" onclick="abrirCompleto()" title="Abrir mapa completo">↗</button>
 </div>
 <div id="legend">Llegada: <i style="background:#5a5047"></i>Nadie <i style="background:#c9a76a"></i>Llegando <i style="background:#2f9a55"></i>Completa · % = lugares asignados</div>
 <div id="panel"></div>
@@ -82,6 +85,6 @@
   <div><button onclick="checkPin()">Entrar</button> <button class="sec" onclick="pinBox.style.display='none'">Cancelar</button></div>
 </div>
 
-<script src="js/mapa.js?v=3"></script>
+<script src="js/mapa.js?v=4"></script>
 </body>
 </html>

@@ -195,7 +195,6 @@ const ptrs=new Map(); let drag=null, pinch=null, moved=false;
 const toWorld=(px,py)=>({x:(px-view.x)/view.k,y:(py-view.y)/view.k});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*0.0015));},{passive:false});
 svg.addEventListener('pointerdown',e=>{
-  if(MINI)return;
   svg.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   moved=false;
@@ -229,12 +228,23 @@ svg.addEventListener('pointermove',e=>{
 const up=e=>{
   ptrs.delete(e.pointerId); svg.classList.remove('panning');
   if(ptrs.size<2)pinch=null;
-  if(drag&&!moved){selId=drag.downId; hlKey=null; render();}
+  if(moved&&MINI)miniMovido=true;
+  if(drag&&!moved){
+    if(MINI&&e.type==='pointerup')abrirCompleto();
+    else if(!MINI){selId=drag.downId; hlKey=null; render();}
+  }
   drag=null;
 };
 svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
-window.addEventListener('resize',applyView);
-if(MINI)svg.addEventListener('click',()=>{window.open('mapa.html'+(hlKey?'?mesa='+encodeURIComponent(hlKey):''),'_blank');});
+// Miniatura: si el iframe estaba oculto (p. ej. tras el PIN del escáner) se centró con tamaño 0 → re-encuadrar al hacerse visible
+let miniMovido=false, ultimoW=0;
+function abrirCompleto(){window.open('mapa.html'+(hlKey?'?mesa='+encodeURIComponent(hlKey):''),'_blank');}
+function reencuadrar(){
+  const W=svg.clientWidth; if(!W||W===ultimoW)return; ultimoW=W;
+  if(MINI&&!miniMovido){ if(hlKey)focusMesa(hlKey,true); else fitAll(); } else applyView();
+}
+window.addEventListener('resize',reencuadrar);
+if(window.ResizeObserver)new ResizeObserver(reencuadrar).observe(svg);
 
 // ── Paneles ────────────────────────────────────────────────────────
 const MESA_FORMAS=[['mesa_redonda','Redonda'],['mesa_cuadrada','Cuadrada'],['mesa_rect','Rectangular'],['mesa_imperial','Imperial'],['mesa_novios','Novios / festejados']];
