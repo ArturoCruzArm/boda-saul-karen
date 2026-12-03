@@ -170,7 +170,7 @@
             set('cPaqTitulo', `${esc((ct.paquete_nombre || '').toUpperCase())} &mdash; ${money(total).replace('.00', '')}`);
             if (ct.entregables) set('cEntregables', ct.entregables.map(e => `<li>${esc(e)}</li>`).join(''));
             set('cNota', ct.nota_acuerdo && md(ct.nota_acuerdo));
-            const pagos = await (await fetch(`${SB_URL}/rest/v1/contrato_pagos?evento_id=eq.${ev.id}&select=fecha,concepto,monto&order=fecha`, { headers: H })).json();
+            const pagos = await (await fetch(`${SB_URL}/rest/v1/rpc/pagos_de_evento`, { method: 'POST', headers: { ...H, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: 'boda-saul-karen' }) })).json(); // solo los pagos de este evento
             const pagado = pagos.reduce((s, p) => s + Number(p.monto), 0), saldo = total - pagado;
             const fLiq = new Date(ev.fecha_evento + 'T12:00:00'); fLiq.setDate(fLiq.getDate() - (ct.dias_liquidar || 0));
             const fLiqTxt = largo(fLiq.toISOString().slice(0, 10)).replace(/^\w+, /, m => m.replace(',', '')).toLowerCase();
