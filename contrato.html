@@ -31,7 +31,7 @@
         <div class="section">
             <h2 class="section-title">Datos del Evento</h2>
             <div class="info-grid">
-                <div class="info-item"><div class="info-label">Evento:</div><div class="info-value">Boda</div></div>
+                <div class="info-item"><div class="info-label">Evento:</div><div class="info-value" id="cTipo">Boda</div></div>
                 <div class="info-item"><div class="info-label">Novios:</div><div class="info-value" data-tpl="{protagonistas.nombre_2}<br>y {protagonistas.nombre}">Saul Estevez Guardián<br>y Karen Gabriela Anguiano Gómez</div></div>
                 <div class="info-item"><div class="info-label">Padres de la novia:</div><div class="info-value" data-tpl="{protagonistas.nombre_padre}<br>{protagonistas.nombre_madre}">Pedro Anguiano Amezquita<br>Gabriela Gómez Reyes</div></div>
                 <div class="info-item"><div class="info-label">Padres del novio:</div><div class="info-value" data-tpl="{protagonistas.nombre_padre_novio}<br>{protagonistas.nombre_madre_novio}">Juan Manuel Estevez Rocha<br>Ana Rosalía Guardián Díaz</div></div>
@@ -46,19 +46,19 @@
             <div class="info-grid">
                 <div class="info-item"><div class="info-label">Ceremonia religiosa:</div><div class="info-value" data-tpl="{ceremonia.lugar}<br>{ceremonia.direccion}<br><strong>{ceremonia.hora}</strong>">Parroquia Santa María Reina de los Ángeles<br>Torre de David 1100, Los Ángeles<br>37258 León de los Aldama, Gto.<br><strong>5:00 PM</strong></div></div>
                 <div class="info-item"><div class="info-label">Recepción:</div><div class="info-value" data-tpl="{recepcion.lugar}<br>{recepcion.direccion}<br>Recepción <strong>{recepcion.hora}</strong> &ndash; fin <strong>{recepcion.hora_fin}</strong>">Quinta San José<br>Blvd. Juan Alonso de Torres (Eje Metropolitano)<br>37260 León de los Aldama, Gto.<br>Recepción <strong>6:15 PM</strong> &ndash; fin <strong>1:00 AM</strong></div>
-                <div class="info-item"><div class="info-label">Programa:</div><div class="info-value">Llegada de los novios 7:00 PM<br>Cena 8:00 &ndash; 9:00 PM<br>Vals 9:15 PM y apertura de pista<br>Fin 1:00 AM</div></div>
-                <div class="info-item"><div class="info-label">Cobertura:</div><div class="info-value">Ceremonia, sesión fotográfica y recepción</div></div>
-                <div class="info-item"><div class="info-label">Sesión previa:</div><div class="info-value">Fecha por definir</div></div>
+                <div class="info-item"><div class="info-label">Programa:</div><div class="info-value" id="cPrograma">Llegada de los novios 7:00 PM<br>Cena 8:00 &ndash; 9:00 PM<br>Vals 9:15 PM y apertura de pista<br>Fin 1:00 AM</div></div>
+                <div class="info-item"><div class="info-label">Cobertura:</div><div class="info-value" id="cCobertura">Ceremonia, sesión fotográfica y recepción</div></div>
+                <div class="info-item"><div class="info-label">Sesión previa:</div><div class="info-value" id="cSesion">Fecha por definir</div></div>
                 <div class="info-item"><div class="info-label">Vestimenta:</div><div class="info-value" data-tpl="{vestimenta.tipo}<br>{vestimenta.nota}<br>Evitar vestir de <strong>{vestimenta.colores_reservados}</strong> (reservados para novios, damas y acompañantes)">Casual elegante<br>Decoración: <strong>blanco y azul rey</strong><br>Evitar vestir de <strong>azul rey, rojo y blanco</strong> (reservados para novios, damas y acompañantes)</div></div>
-                <div class="info-item"><div class="info-label">Invitación web:</div><div class="info-value"><a href="https://saul-karen.invitados.org/">saul-karen.invitados.org</a></div></div>
+                <div class="info-item"><div class="info-label">Invitación web:</div><div class="info-value" id="cInvUrl"><a href="https://saul-karen.invitados.org/">saul-karen.invitados.org</a></div></div>
             </div>
         </div>
 
         <div class="section">
             <h2 class="section-title">Paquete Contratado</h2>
             <div class="package-details">
-                <div class="package-title">PAQUETE PREMIUM PERSONALIZADO &mdash; $11,000</div>
-                <ul class="package-list">
+                <div class="package-title" id="cPaqTitulo">PAQUETE PREMIUM PERSONALIZADO &mdash; $11,000</div>
+                <ul class="package-list" id="cEntregables">
                     <li>Cobertura completa de fotografía y video en 4K</li>
                     <li>Sesión fotográfica previa</li>
                     <li>Tomas aéreas con dron</li>
@@ -73,7 +73,7 @@
                     <li>Galería privada / selector de fotos en línea</li>
                     <li>Invitación web con gestión de invitados (RSVP)</li>
                 </ul>
-                <div style="margin-top:12px; background:#fff8e1; border-left:4px solid #f9a825; padding:10px 15px; border-radius:6px; font-size:0.9rem;">
+                <div id="cNota" style="margin-top:12px; background:#fff8e1; border-left:4px solid #f9a825; padding:10px 15px; border-radius:6px; font-size:0.9rem;">
                     Acordado el 14 de agosto de 2026: queda en <strong>$11,000</strong> con <strong>100 fotos impresas</strong> y <strong>fotolibro mini</strong>. Verificar con el cliente la lista exacta de entregables.
                 </div>
             </div>
@@ -81,7 +81,7 @@
 
         <div class="section">
             <h2 class="section-title">Desglose de Pagos</h2>
-            <table class="pricing-table">
+            <table class="pricing-table" id="cPagos">
                 <thead><tr><th>Concepto</th><th class="table-right">Monto</th></tr></thead>
                 <tbody>
                     <tr><td>Paquete Premium personalizado (100 fotos impresas + fotolibro mini)</td><td class="table-right">$11,000.00</td></tr>
@@ -91,13 +91,13 @@
                     <tr class="pending-row"><td>&#9203; Saldo Restante</td><td class="table-right">$9,000.00</td></tr>
                 </tbody>
             </table>
-            <p style="margin-top:10px; font-size:0.9rem; color:#666;">Con el anticipo de $2,000.00 <strong>la fecha ya queda apartada</strong>. El saldo se liquida <strong>8 días antes del evento: a más tardar el viernes 2 de abril de 2027</strong>.</p>
+            <p id="cPagosNota" style="margin-top:10px; font-size:0.9rem; color:#666;">Con el anticipo de $2,000.00 <strong>la fecha ya queda apartada</strong>. El saldo se liquida <strong>8 días antes del evento: a más tardar el viernes 2 de abril de 2027</strong>.</p>
         </div>
 
         <div class="section">
             <div class="terms">
                 <div class="terms-title">Términos y Condiciones:</div>
-                <ul>
+                <ul id="cCondiciones">
                     <li>El anticipo asegura la fecha del evento.</li>
                     <li><strong>El saldo restante se liquida 8 días antes del evento (viernes 2 de abril de 2027).</strong></li>
                     <li>La sesión fotográfica previa se realizará en fecha por definir, antes de la boda.</li>
@@ -115,7 +115,7 @@
         </div>
 
         <div class="signatures">
-            <div class="signature-box"><div class="signature-line"><strong>Saul Estevez Guardián / Karen Gabriela Anguiano Gómez</strong><br>Contratantes</div></div>
+            <div class="signature-box"><div class="signature-line"><strong data-tpl="{protagonistas.nombre_2} / {protagonistas.nombre}">Saul Estevez Guardián / Karen Gabriela Anguiano Gómez</strong><br>Contratantes</div></div>
             <div class="signature-box"><div class="signature-line"><strong>Producciones Foro 7</strong><br>Prestador de Servicios</div></div>
         </div>
 
@@ -132,7 +132,7 @@
         const K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56cHVqbWxpZW56ZmV0cWNnc3h6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2ODYzMzYsImV4cCI6MjA5MDI2MjMzNn0.xl3lsb-KYj5tVLKTnzpbsdEGoV9ySnswH4eyRuyEH1s';
         const H = { apikey: K, Authorization: 'Bearer ' + K };
         try {
-            const ev = (await (await fetch(`${SB_URL}/rest/v1/eventos?slug=eq.boda-saul-karen&select=id,fecha_evento&limit=1`, { headers: H })).json())[0];
+            const ev = (await (await fetch(`${SB_URL}/rest/v1/eventos?slug=eq.boda-saul-karen&select=id,tipo,fecha_evento&limit=1`, { headers: H })).json())[0];
             if (!ev) return;
             const rows = await (await fetch(`${SB_URL}/rest/v1/eventos_config?evento_id=eq.${ev.id}&select=seccion,datos`, { headers: H })).json();
             const d = { evento: { fecha_evento: ev.fecha_evento } };
@@ -152,6 +152,38 @@
                 });
                 if (!falta) el.innerHTML = html; // si falta algún dato, se queda el texto del contrato
             });
+
+            // ── Contrato: paquete, programa, pagos y condiciones (eventos_config.contrato + contrato_pagos) ──
+            const ct = d.contrato; if (!ct) return;
+            const set = (id, h) => { const el = document.getElementById(id); if (el && h) el.innerHTML = h; };
+            const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            const money = n => '$' + Number(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const largo = f => fmt('evento.fecha_evento', f);
+            const TIPOS = { boda: 'Boda', xv: 'XV Años', bautizo: 'Bautizo', cumpleanos: 'Cumpleaños', graduacion: 'Graduación' };
+            set('cTipo', esc(TIPOS[ev.tipo] || ev.tipo || ''));
+            if (ct.programa) set('cPrograma', ct.programa.map(p => `${esc(p.texto)} ${fmt('', p.hora)}${p.hasta ? ' &ndash; ' + fmt('', p.hasta) : ''}`).join('<br>'));
+            set('cCobertura', ct.cobertura && esc(ct.cobertura));
+            const sesFecha = d.sesion && d.sesion.fecha && d.sesion.fecha !== 'N/A' ? largo(d.sesion.fecha) : null;
+            set('cSesion', sesFecha ? esc(sesFecha) + (d.sesion.hora ? ' · ' + fmt('', d.sesion.hora) : '') + (d.sesion.lugares ? '<br>' + esc(d.sesion.lugares) : '') : 'Fecha por definir');
+            if (ct.invitacion_url) set('cInvUrl', `<a href="${esc(ct.invitacion_url)}">${esc(ct.invitacion_url.replace(/^https?:\/\/|\/$/g, ''))}</a>`);
+            const total = (ct.conceptos || []).reduce((s, c) => s + (Number(c.monto) || 0), 0);
+            set('cPaqTitulo', `${esc((ct.paquete_nombre || '').toUpperCase())} &mdash; ${money(total).replace('.00', '')}`);
+            if (ct.entregables) set('cEntregables', ct.entregables.map(e => `<li>${esc(e)}</li>`).join(''));
+            set('cNota', ct.nota_acuerdo && md(ct.nota_acuerdo));
+            const pagos = await (await fetch(`${SB_URL}/rest/v1/contrato_pagos?evento_id=eq.${ev.id}&select=fecha,concepto,monto&order=fecha`, { headers: H })).json();
+            const pagado = pagos.reduce((s, p) => s + Number(p.monto), 0), saldo = total - pagado;
+            const fLiq = new Date(ev.fecha_evento + 'T12:00:00'); fLiq.setDate(fLiq.getDate() - (ct.dias_liquidar || 0));
+            const fLiqTxt = largo(fLiq.toISOString().slice(0, 10)).replace(/^\w+, /, m => m.replace(',', '')).toLowerCase();
+            set('cPagos', `<thead><tr><th>Concepto</th><th class="table-right">Monto</th></tr></thead><tbody>` +
+                (ct.conceptos || []).map(c => `<tr><td>${esc(c.concepto)}</td><td class="table-right">${c.monto ? money(c.monto) : 'Incluida'}</td></tr>`).join('') +
+                `<tr class="total-row"><td>TOTAL</td><td class="table-right">${money(total)}</td></tr>` +
+                pagos.map(p => `<tr><td>&#9989; ${esc(p.concepto)} &mdash; ${esc(largo(p.fecha).replace(',', '').toLowerCase())}</td><td class="table-right">&minus;${money(p.monto)}</td></tr>`).join('') +
+                `<tr class="${saldo > 0 ? 'pending-row' : 'total-row'}"><td>${saldo > 0 ? '&#9203; Saldo Restante' : '&#9989; Liquidado'}</td><td class="table-right">${money(Math.max(saldo, 0))}</td></tr></tbody>`);
+            set('cPagosNota', saldo > 0
+                ? (pagado ? `Con el anticipo de ${money(pagado)} <strong>la fecha ya queda apartada</strong>. ` : '') + `El saldo se liquida <strong>${ct.dias_liquidar} días antes del evento: a más tardar el ${fLiqTxt}</strong>.`
+                : '<strong>Contrato liquidado.</strong> ¡Gracias!');
+            const vars = { dias_liquidar: ct.dias_liquidar, fecha_liquidacion: fLiqTxt, sesion_fecha: sesFecha ? 'el ' + sesFecha.toLowerCase() : 'en fecha por definir' };
+            if (ct.condiciones) set('cCondiciones', ct.condiciones.map(c => `<li>${md(c).replace(/\{(\w+)\}/g, (_, k) => esc(vars[k] ?? ''))}</li>`).join(''));
         } catch (e) { console.warn('contrato: sin datos en línea', e); }
     })();
     </script>
