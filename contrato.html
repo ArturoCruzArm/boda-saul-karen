@@ -32,24 +32,24 @@
             <h2 class="section-title">Datos del Evento</h2>
             <div class="info-grid">
                 <div class="info-item"><div class="info-label">Evento:</div><div class="info-value">Boda</div></div>
-                <div class="info-item"><div class="info-label">Novios:</div><div class="info-value">Saul Estevez Guardián<br>y Karen Gabriela Anguiano Gómez</div></div>
-                <div class="info-item"><div class="info-label">Padres de la novia:</div><div class="info-value">Pedro Anguiano Amezquita<br>Gabriela Gómez Reyes</div></div>
-                <div class="info-item"><div class="info-label">Padres del novio:</div><div class="info-value">Juan Manuel Estevez Rocha<br>Ana Rosalía Guardián Díaz</div></div>
-                <div class="info-item"><div class="info-label">Padrinos de velación:</div><div class="info-value">Pedro Anguiano Amezquita<br>Gabriela Gómez Reyes</div></div>
-                <div class="info-item"><div class="info-label">Fecha:</div><div class="info-value">Sábado 10 de abril de 2027</div></div>
-                <div class="info-item"><div class="info-label">Contacto:</div><div class="info-value">+52 1 477 482 7450</div></div>
+                <div class="info-item"><div class="info-label">Novios:</div><div class="info-value" data-tpl="{protagonistas.nombre_2}<br>y {protagonistas.nombre}">Saul Estevez Guardián<br>y Karen Gabriela Anguiano Gómez</div></div>
+                <div class="info-item"><div class="info-label">Padres de la novia:</div><div class="info-value" data-tpl="{protagonistas.nombre_padre}<br>{protagonistas.nombre_madre}">Pedro Anguiano Amezquita<br>Gabriela Gómez Reyes</div></div>
+                <div class="info-item"><div class="info-label">Padres del novio:</div><div class="info-value" data-tpl="{protagonistas.nombre_padre_novio}<br>{protagonistas.nombre_madre_novio}">Juan Manuel Estevez Rocha<br>Ana Rosalía Guardián Díaz</div></div>
+                <div class="info-item"><div class="info-label">Padrinos de velación:</div><div class="info-value" data-tpl="{padrinos_novios.padrino}<br>{padrinos_novios.madrina}">Pedro Anguiano Amezquita<br>Gabriela Gómez Reyes</div></div>
+                <div class="info-item"><div class="info-label">Fecha:</div><div class="info-value" data-tpl="{evento.fecha_evento}">Sábado 10 de abril de 2027</div></div>
+                <div class="info-item"><div class="info-label">Contacto:</div><div class="info-value" data-tpl="{contacto.telefono}">+52 1 477 482 7450</div></div>
             </div>
         </div>
 
         <div class="section">
             <h2 class="section-title">Detalles</h2>
             <div class="info-grid">
-                <div class="info-item"><div class="info-label">Ceremonia religiosa:</div><div class="info-value">Parroquia Santa María Reina de los Ángeles<br>Torre de David 1100, Los Ángeles<br>37258 León de los Aldama, Gto.<br><strong>5:00 PM</strong></div></div>
-                <div class="info-item"><div class="info-label">Recepción:</div><div class="info-value">Quinta San José<br>Blvd. Juan Alonso de Torres (Eje Metropolitano)<br>37260 León de los Aldama, Gto.<br>Recepción <strong>6:15 PM</strong> &ndash; fin <strong>1:00 AM</strong></div>
+                <div class="info-item"><div class="info-label">Ceremonia religiosa:</div><div class="info-value" data-tpl="{ceremonia.lugar}<br>{ceremonia.direccion}<br><strong>{ceremonia.hora}</strong>">Parroquia Santa María Reina de los Ángeles<br>Torre de David 1100, Los Ángeles<br>37258 León de los Aldama, Gto.<br><strong>5:00 PM</strong></div></div>
+                <div class="info-item"><div class="info-label">Recepción:</div><div class="info-value" data-tpl="{recepcion.lugar}<br>{recepcion.direccion}<br>Recepción <strong>{recepcion.hora}</strong> &ndash; fin <strong>{recepcion.hora_fin}</strong>">Quinta San José<br>Blvd. Juan Alonso de Torres (Eje Metropolitano)<br>37260 León de los Aldama, Gto.<br>Recepción <strong>6:15 PM</strong> &ndash; fin <strong>1:00 AM</strong></div>
                 <div class="info-item"><div class="info-label">Programa:</div><div class="info-value">Llegada de los novios 7:00 PM<br>Cena 8:00 &ndash; 9:00 PM<br>Vals 9:15 PM y apertura de pista<br>Fin 1:00 AM</div></div>
                 <div class="info-item"><div class="info-label">Cobertura:</div><div class="info-value">Ceremonia, sesión fotográfica y recepción</div></div>
                 <div class="info-item"><div class="info-label">Sesión previa:</div><div class="info-value">Fecha por definir</div></div>
-                <div class="info-item"><div class="info-label">Vestimenta:</div><div class="info-value">Casual elegante<br>Decoración: <strong>blanco y azul rey</strong><br>Evitar vestir de <strong>azul rey, rojo y blanco</strong> (reservados para novios, damas y acompañantes)</div></div>
+                <div class="info-item"><div class="info-label">Vestimenta:</div><div class="info-value" data-tpl="{vestimenta.tipo}<br>{vestimenta.nota}<br>Evitar vestir de <strong>{vestimenta.colores_reservados}</strong> (reservados para novios, damas y acompañantes)">Casual elegante<br>Decoración: <strong>blanco y azul rey</strong><br>Evitar vestir de <strong>azul rey, rojo y blanco</strong> (reservados para novios, damas y acompañantes)</div></div>
                 <div class="info-item"><div class="info-label">Invitación web:</div><div class="info-value"><a href="https://saul-karen.invitados.org/">saul-karen.invitados.org</a></div></div>
             </div>
         </div>
@@ -124,6 +124,37 @@
         </div>
     </div>
 
+    <script>
+    // Datos del evento: una sola fuente (eventos + eventos_config, los mismos campos que datos.html).
+    // El texto escrito en el HTML queda solo como respaldo si un campo aún no está capturado.
+    (async function () {
+        const SB_URL = 'https://nzpujmlienzfetqcgsxz.supabase.co';
+        const K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56cHVqbWxpZW56ZmV0cWNnc3h6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2ODYzMzYsImV4cCI6MjA5MDI2MjMzNn0.xl3lsb-KYj5tVLKTnzpbsdEGoV9ySnswH4eyRuyEH1s';
+        const H = { apikey: K, Authorization: 'Bearer ' + K };
+        try {
+            const ev = (await (await fetch(`${SB_URL}/rest/v1/eventos?slug=eq.boda-saul-karen&select=id,fecha_evento&limit=1`, { headers: H })).json())[0];
+            if (!ev) return;
+            const rows = await (await fetch(`${SB_URL}/rest/v1/eventos_config?evento_id=eq.${ev.id}&select=seccion,datos`, { headers: H })).json();
+            const d = { evento: { fecha_evento: ev.fecha_evento } };
+            rows.forEach(r => d[r.seccion] = r.datos || {});
+            const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const fmt = (path, v) => {
+                if (/^\d{2}:\d{2}/.test(v)) { let [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; }
+                if (path === 'evento.fecha_evento') { const f = new Date(v + 'T12:00:00'); const t = f.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+                return v;
+            };
+            document.querySelectorAll('[data-tpl]').forEach(el => {
+                let falta = false;
+                const html = el.dataset.tpl.replace(/\{([\w.]+)\}/g, (_, p) => {
+                    const [s, k] = p.split('.'); const v = d[s] && d[s][k];
+                    if (!v || v === 'N/A') { falta = true; return ''; }
+                    return esc(fmt(p, v));
+                });
+                if (!falta) el.innerHTML = html; // si falta algún dato, se queda el texto del contrato
+            });
+        } catch (e) { console.warn('contrato: sin datos en línea', e); }
+    })();
+    </script>
     <script src="js/visitas-v2.js?v=1"></script>
     <script src="js/foro7-footer.js?v=1"></script>
 </body>
